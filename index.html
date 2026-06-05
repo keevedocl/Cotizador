@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cotizador Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #0f172a;
+  --secondary: #334155;
+  --accent: #2563eb;
+  --border: #e2e8f0;
+  --bg: #f8fafc;
+  --success: #16a34a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+body { background: #eef2f7; padding: 30px; }
+
+.container {
+  max-width: 1400px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 30px;
+}
+
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.06);
+  height: fit-content;
+  position: sticky;
+  top: 30px;
+}
+
+.document {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0,0,0,.06);
+}
+
+.doc-header {
+  background: #0f172a;
+  color: white;
+  padding: 40px;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.header-text { flex: 1; }
+
+#logoContainer {
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#logoContainer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+}
+
+#logoContainer svg {
+  width: 84px;
+  height: 84px;
+}
+
+.company-name { font-size: 32px; font-weight: 800; }
+.company-sub { opacity: .75; margin-top: 8px; font-size: 14px; line-height: 1.6; }
+
+.content { padding: 40px; }
+
+h3 { margin-bottom: 15px; color: #0f172a; font-size: 15px; }
+
+input, textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+  transition: border-color .2s;
+}
+
+input:focus, textarea:focus { border-color: var(--accent); }
+
+input[type="file"] { padding: 8px; font-size: 13px; cursor: pointer; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: opacity .2s;
+}
+
+.btn:hover { opacity: .88; }
+.btn-secondary { background: #475569; }
+.btn-danger { background: #dc2626; padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+.btn-full { width: 100%; justify-content: center; margin-bottom: 8px; }
+
+.section { margin-bottom: 24px; }
+
+.row { display: flex; gap: 8px; align-items: flex-start; }
+.row input { margin-bottom: 0; }
+
+hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.info-box {
+  background: #f8fafc;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.label { font-size: 11px; color: #64748b; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.value { font-weight: 600; font-size: 14px; line-height: 1.5; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+
+th {
+  background: #f8fafc;
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+td { padding: 13px 15px; border-bottom: 1px solid var(--border); font-size: 14px; }
+
+tr:last-child td { border-bottom: none; }
+
+.td-right { text-align: right; }
+.td-center { text-align: center; }
+
+.empty-row td {
+  text-align: center;
+  color: #94a3b8;
+  padding: 30px;
+  font-style: italic;
+}
+
+.total-box {
+  width: 320px;
+  margin-left: auto;
+  margin-top: 30px;
+  background: #0f172a;
+  color: white;
+  padding: 22px 25px;
+  border-radius: 16px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 14px;
+  opacity: .85;
+}
+
+.final {
+  font-size: 26px;
+  font-weight: 800;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(255,255,255,.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  opacity: 1;
+}
+
+.badge-neto {
+  display: inline-block;
+  background: #1e3a5f;
+  color: #93c5fd;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.nota-pie {
+  margin-top: 30px;
+  padding: 16px 20px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: #475569;
+  min-height: 60px;
+}
+
+.logo-hint {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: -6px;
+  margin-bottom: 10px;
+}
+
+@media print {
+  body { background: white; padding: 0; }
+  .panel { display: none !important; }
+  .container { display: block; }
+  .document { box-shadow: none; border-radius: 0; }
+  .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- PANEL IZQUIERDO -->
+  <div class="panel no-print">
+
+    <div class="section">
+      <h3>🏢 Datos de la empresa</h3>
+      <input id="empresa" placeholder="Nombre empresa" oninput="actualizarDocumento()">
+      <input id="rutEmpresa" placeholder="RUT empresa" oninput="actualizarDocumento()">
+      <input id="giroEmpresa" placeholder="Giro / Actividad" oninput="actualizarDocumento()">
+      <input id="direccionEmpresa" placeholder="Dirección" oninput="actualizarDocumento()">
+      <input id="telefonoEmpresa" placeholder="Teléfono" oninput="actualizarDocumento()">
+      <input id="correoEmpresa" placeholder="Correo electrónico" oninput="actualizarDocumento()">
+      <label style="font-size:13px;color:#475569;display:block;margin-bottom:4px;">Logo empresa (opcional)</label>
+      <p class="logo-hint">Si no subes uno, se usa el logo generado automáticamente.</p>
+      <input type="file" id="logoInput" accept="image/*">
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <h3>👤 Datos del cliente</h3>
+      <input id="cliente" placeholder="Nombre / Razón social" oninput="actualizarDocumento()">
+      <input id="rutCliente" placeholder="RUT cliente" oninput="actualizarDocumento()">
+      <input id="direccionCliente" placeholder="Dirección cliente" oninput="actualizarDocumento()">
+      <input id="telefonoCliente" placeholder="Teléfono cliente" oninput="actualizarDocumento()">
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <h3>➕ Agregar ítem</h3>
+      <input id="servicio" placeholder="Descripción del servicio / producto">
+      <div class="row">
+        <input id="cantidad" type="number" placeholder="Cantidad" min="0.01" step="any" style="width:50%">
+        <input id="precio" type="number" placeholder="Precio unit. neto" min="0" step="any" style="width:50%">
+      </div>
+      <button class="btn btn-full" onclick="agregarServicio()">＋ Agregar ítem</button>
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <h3>📝 Notas / condiciones</h3>
+      <textarea id="notasDoc" rows="3" placeholder="Validez de la cotización, forma de pago, etc." oninput="actualizarNotas()"></textarea>
+    </div>
+
+    <hr>
+
+    <button class="btn btn-secondary btn-full" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+
+  </div>
+
+  <!-- DOCUMENTO -->
+  <div class="document">
+
+    <div class="doc-header">
+      <div id="logoContainer">
+        <!-- Logo SVG por defecto -->
+        <svg id="logoSVG" viewBox="0 0 84 84" xmlns="http://www.w3.org/2000/svg">
+          <rect width="84" height="84" rx="0" fill="white"/>
+          <!-- Icono abstracto: bloque + flecha hacia arriba = empresa / crecimiento -->
+          <rect x="14" y="44" width="16" height="26" rx="3" fill="#2563eb"/>
+          <rect x="34" y="30" width="16" height="40" rx="3" fill="#0f172a"/>
+          <rect x="54" y="18" width="16" height="52" rx="3" fill="#2563eb" opacity="0.7"/>
+          <!-- Línea superior decorativa -->
+          <rect x="14" y="12" width="56" height="3" rx="1.5" fill="#2563eb"/>
+        </svg>
+        <img id="logoImg" alt="Logo empresa">
+      </div>
+      <div class="header-text">
+        <div id="empresaView" class="company-name">Empresa Demo S.A.</div>
+        <div id="empresaInfo" class="company-sub"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;">
+        <div>
+          <div style="font-size:22px;font-weight:800;color:#0f172a;">Cotización</div>
+          <div id="nroCotizacion" style="font-size:13px;color:#64748b;margin-top:4px;"></div>
+        </div>
+        <div class="badge-neto">Valores netos + IVA 19%</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="label">Cliente</div>
+          <div id="clienteView" class="value">—</div>
+        </div>
+        <div class="info-box">
+          <div class="label">RUT cliente</div>
+          <div id="rutClienteView" class="value">—</div>
+        </div>
+        <div class="info-box">
+          <div class="label">Fecha emisión</div>
+          <div class="value" id="fecha"></div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45%">Descripción</th>
+            <th class="td-center" style="width:12%">Cantidad</th>
+            <th class="td-right" style="width:18%">Precio unit.</th>
+            <th class="td-right" style="width:18%">Total neto</th>
+            <th class="td-center no-print" style="width:7%"></th>
+          </tr>
+        </thead>
+        <tbody id="detalle">
+          <tr class="empty-row">
+            <td colspan="5">Sin ítems agregados</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="total-box">
+        <div class="total-row">
+          <span>Subtotal neto</span>
+          <span id="subtotal">$ 0</span>
+        </div>
+        <div class="total-row">
+          <span>IVA 19%</span>
+          <span id="iva">$ 0</span>
+        </div>
+        <div class="final">
+          <span>Total</span>
+          <span id="total">$ 0</span>
+        </div>
+      </div>
+
+      <div class="nota-pie" id="notaView" style="display:none"></div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Datos de empresa precargados ──────────────────────────────────
+const EMPRESA_DEFAULT = {
+  nombre:    'Empresa Demo S.A.',
+  rut:       '76.543.210-K',
+  giro:      'Servicios Profesionales y Tecnología',
+  direccion: 'Av. Providencia 1234, Of. 501, Santiago',
+  telefono:  '+56 2 2345 6789',
+  correo:    'contacto@empresademo.cl'
+};
+
+// ── Precargar campos del panel ────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('empresa').value          = EMPRESA_DEFAULT.nombre;
+  document.getElementById('rutEmpresa').value       = EMPRESA_DEFAULT.rut;
+  document.getElementById('giroEmpresa').value      = EMPRESA_DEFAULT.giro;
+  document.getElementById('direccionEmpresa').value = EMPRESA_DEFAULT.direccion;
+  document.getElementById('telefonoEmpresa').value  = EMPRESA_DEFAULT.telefono;
+  document.getElementById('correoEmpresa').value    = EMPRESA_DEFAULT.correo;
+  actualizarDocumento();
+});
+
+// ── Fecha y número de cotización ──────────────────────────────────
+const hoy = new Date();
+document.getElementById('fecha').innerText = hoy.toLocaleDateString('es-CL', {
+  day: '2-digit', month: 'long', year: 'numeric'
+});
+
+const nroCot = 'COT-' + hoy.getFullYear() + '-' +
+  String(Math.floor(Math.random() * 9000) + 1000);
+document.getElementById('nroCotizacion').innerText = 'N° ' + nroCot + '  ·  Vigencia: 30 días';
+
+let items = [];
+
+// ── Logo personalizado ────────────────────────────────────────────
+document.getElementById('logoInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    alert('Por favor seleccione un archivo de imagen válido.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = document.getElementById('logoImg');
+    const svg = document.getElementById('logoSVG');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    svg.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+
+// ── Formato moneda CLP ────────────────────────────────────────────
+function formatCLP(valor) {
+  return '$ ' + Math.round(valor).toLocaleString('es-CL');
+}
+
+// ── Agregar ítem ──────────────────────────────────────────────────
+function agregarServicio() {
+  const descripcion = document.getElementById('servicio').value.trim();
+  const cantidad    = parseFloat(document.getElementById('cantidad').value);
+  const precio      = parseFloat(document.getElementById('precio').value);
+
+  if (!descripcion)                        { alert('Ingrese una descripción.');                      return; }
+  if (isNaN(cantidad) || cantidad <= 0)    { alert('Cantidad debe ser un número mayor a 0.');        return; }
+  if (isNaN(precio)   || precio < 0)       { alert('Precio debe ser un número mayor o igual a 0.'); return; }
+
+  items.push({ id: Date.now(), descripcion, cantidad, precio });
+
+  document.getElementById('servicio').value = '';
+  document.getElementById('cantidad').value = '';
+  document.getElementById('precio').value   = '';
+  document.getElementById('servicio').focus();
+
+  renderTabla();
+}
+
+// ── Eliminar ítem ─────────────────────────────────────────────────
+function eliminarItem(id) {
+  items = items.filter(i => i.id !== id);
+  renderTabla();
+}
+
+// ── Render tabla ──────────────────────────────────────────────────
+function renderTabla() {
+  const tbody = document.getElementById('detalle');
+  tbody.innerHTML = '';
+
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Sin ítems agregados</td></tr>';
+    actualizarTotales(0);
+    return;
+  }
+
+  let subtotal = 0;
+
+  items.forEach(item => {
+    const totalItem = item.cantidad * item.precio;
+    subtotal += totalItem;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escHtml(item.descripcion)}</td>
+      <td class="td-center">${item.cantidad % 1 === 0 ? item.cantidad : item.cantidad.toFixed(2)}</td>
+      <td class="td-right">${formatCLP(item.precio)}</td>
+      <td class="td-right">${formatCLP(totalItem)}</td>
+      <td class="td-center no-print">
+        <button class="btn btn-danger" onclick="eliminarItem(${item.id})" title="Eliminar">✕</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  actualizarTotales(subtotal);
+}
+
+// ── Totales ───────────────────────────────────────────────────────
+function actualizarTotales(subtotal) {
+  const iva   = subtotal * 0.19;
+  const total = subtotal + iva;
+  document.getElementById('subtotal').innerText = formatCLP(subtotal);
+  document.getElementById('iva').innerText      = formatCLP(iva);
+  document.getElementById('total').innerText    = formatCLP(total);
+}
+
+// ── Actualizar documento en tiempo real ───────────────────────────
+function actualizarDocumento() {
+  const empresa = document.getElementById('empresa').value.trim();
+  const rut     = document.getElementById('rutEmpresa').value.trim();
+  const giro    = document.getElementById('giroEmpresa').value.trim();
+  const dir     = document.getElementById('direccionEmpresa').value.trim();
+  const tel     = document.getElementById('telefonoEmpresa').value.trim();
+  const correo  = document.getElementById('correoEmpresa').value.trim();
+
+  document.getElementById('empresaView').innerText = empresa || 'Empresa Demo S.A.';
+
+  const partes = [rut, giro, dir, tel, correo].filter(Boolean);
+  document.getElementById('empresaInfo').innerHTML = partes.join('<br>');
+
+  const cliente = document.getElementById('cliente').value.trim();
+  const rutCli  = document.getElementById('rutCliente').value.trim();
+  const dirCli  = document.getElementById('direccionCliente').value.trim();
+  const telCli  = document.getElementById('telefonoCliente').value.trim();
+
+  document.getElementById('clienteView').innerHTML    = [cliente, dirCli, telCli].filter(Boolean).join('<br>') || '—';
+  document.getElementById('rutClienteView').innerText = rutCli || '—';
+}
+
+// ── Notas ─────────────────────────────────────────────────────────
+function actualizarNotas() {
+  const texto = document.getElementById('notasDoc').value.trim();
+  const el    = document.getElementById('notaView');
+  if (texto) { el.innerText = texto; el.style.display = 'block'; }
+  else        { el.style.display = 'none'; }
+}
+
+// ── Escape HTML ───────────────────────────────────────────────────
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Enter en campos de ítem ───────────────────────────────────────
+['servicio','cantidad','precio'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') agregarServicio();
+  });
+});
+</script>
+
+</body>
+</html>
